@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Coffee Rating App</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>☕ Coffee Rating Application</h1>
+        <p>Vote for your favourite coffee!</p>
+
+        <div id="coffeeList"></div>
+    </div>
+
+    <script>
+        async function loadItems() {
+            const response = await fetch('/items');
+            const items = await response.json();
+
+            const list = document.getElementById('coffeeList');
+            list.innerHTML = '';
+
+            items.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'coffee-card';
+
+                if (index === 0 && item.votes > 0) {
+                    card.classList.add('leader');
+                }
+
+                const name = document.createElement('h2');
+                name.textContent =
+                    (index === 0 && item.votes > 0 ? '🏆 ' : '☕ ')
+                    + item.name;
+
+                const count = document.createElement('p');
+                count.textContent = 'Votes: ' + item.votes;
+
+                const button = document.createElement('button');
+                button.textContent = 'Vote';
+                button.onclick = () => vote(item.id);
+
+                card.append(name, count, button);
+                list.appendChild(card);
+            });
+        }
+
+        async function vote(id) {
+            const response = await fetch(`/items/${id}/vote`, {
+                method: 'POST'
+            });
+
+            if (response.status === 404) {
+                alert('Coffee not found!');
+                return;
+            }
+
+            if (!response.ok) {
+                alert('Voting failed!');
+                return;
+            }
+
+            await loadItems();
+        }
+
+        loadItems();
+    </script>
+</body>
+</html>
